@@ -1,0 +1,219 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUXORA.DEV — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,700;1,900&family=Italiana&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = { apiKey: "AIzaSyB2Y6WrT2a-d7uYINM5WGVoppENVq65d_I", authDomain: "luxora-dev.firebaseapp.com", projectId: "luxora-dev", storageBucket: "luxora-dev.firebasestorage.app", messagingSenderId: "838821661659", appId: "1:838821661659:web:96cdeed0451fcbc3d6b5fe", measurementId: "G-B42LXGZQEE" };
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(); const db = firebase.firestore();
+const ADMIN_EMAILS = ["nnamdi0050@gmail.com", "nnamdiooso@gmail.com"];
+auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(()=>{});
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}body{background:#F5F1EA;color:#111;font-family:'Inter',sans-serif}
+header{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;background:#0d0b08;position:sticky;top:0;z-index:10}
+.logo{font-family:'Italiana',serif;font-size:22px;letter-spacing:3px;color:#fff}.logo b{color:#d8b45a;font-family:'Playfair Display',serif;font-style:italic}.logo small{display:block;font-size:9px;letter-spacing:3px;color:#999}
+.wrap{max-width:640px;margin:0 auto;padding:0 16px 110px}.hero{background:#111;color:#fff;border-radius:22px;padding:20px;margin-top:14px;text-align:center}.hero h1{font-family:'Playfair Display',serif;font-style:italic;font-size:26px}.hero p{color:#ccc;font-size:13px;margin-top:6px;line-height:1.6}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-top:14px}.stat{background:#fff;border:1px solid #eee;border-radius:14px;padding:12px;text-align:center}.stat b{font-size:18px;display:block}.stat span{font-size:10px;color:#888}.stat.green{background:#d1fae5}.stat.yellow{background:#fef3c7}.stat.red{background:#fee2e2}
+.tabs{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.tabs button{background:#fff;border:1px solid #eee;padding:9px 14px;border-radius:999px;font-size:12px;font-weight:800;cursor:pointer}.tabs button.active{background:#111;color:#fff}.tabs button .dot{display:inline-block;background:#dc2626;color:#fff;font-size:10px;padding:1px 6px;border-radius:999px;margin-left:4px}
+.search{width:100%;padding:12px;border:1.5px solid #eee;border-radius:999px;outline:none;margin-top:12px;background:#fff;font-size:13px}
+.card{background:#fff;border:1px solid #eee;border-radius:20px;padding:18px;margin-top:14px}.card h3{font-family:'Playfair Display',serif;font-style:italic;font-size:20px}.card label{display:block;font-size:12px;font-weight:700;margin:14px 0 6px}.card input,.card select,.card textarea{width:100%;padding:12px;border:1.5px solid #eee;border-radius:12px;outline:none;font-size:14px;background:#FFFEFB}
+.preview{width:100%;height:170px;border:1.5px dashed #ddd;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fafafa;color:#999;font-size:12px}.preview img{width:100%;height:100%;object-fit:cover}.upload-btn{display:block;text-align:center;background:#f5f1ea;padding:10px;border-radius:999px;font-weight:700;font-size:12px;margin-top:7px;cursor:pointer}
+.submit{width:100%;background:#111;color:#fff;border:none;padding:14px;border-radius:999px;font-weight:800;font-size:15px;margin-top:14px;cursor:pointer}.submit.gold{background:linear-gradient(180deg,#d8b45a,#b08d3e);color:#111}.submit:disabled{opacity:.45}
+.item{background:#fff;border:1px solid #eee;border-radius:16px;padding:12px;margin-top:12px;display:flex;gap:12px}.item img{width:70px;height:70px;object-fit:cover;border-radius:12px;flex-shrink:0}.item b{font-size:14px}.item span{font-size:12px;color:#888;display:block;margin-top:2px}.item .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.item button{border:none;padding:7px 11px;border-radius:999px;font-weight:700;font-size:11px;cursor:pointer}
+.btn-view{background:#111;color:#fff}.btn-del{background:#ffe5e5;color:#c00}.btn-approve{background:#d1fae5;color:#065f46}.btn-reject{background:#fee2e2;color:#991b1b}.btn-wa{background:#25D366;color:#fff}.btn-hide{background:#fef3c7;color:#92400e}.btn-edit{background:#dbeafe;color:#1e40af}.btn-msg{background:#e0e7ff;color:#3730a3}.btn-unblock{background:#d1fae5;color:#065f46}.btn-verify{background:#fef3c7;color:#92400e}
+.status{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800;margin-top:6px}.status.Pending{background:#fef3c7;color:#92400e}.status.Approved,.status.Resolved,.status.Fixed{background:#d1fae5;color:#065f46}.status.Rejected,.status.Blocked{background:#fee2e2;color:#991b1b}.status.InReview{background:#dbeafe;color:#1e40af}
+.empty{text-align:center;color:#888;padding:20px;font-size:13px;line-height:1.6}.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#111;color:#fff;padding:12px 16px;border-radius:999px;font-weight:700;font-size:13px;display:none;z-index:99;max-width:92%;text-align:center}.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}.modal-card{background:#fff;border-radius:20px;padding:20px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto}.modal-card h2{font-family:'Playfair Display',serif;font-style:italic}.modal-card p{font-size:13px;color:#666;margin-top:8px;line-height:1.6}.modal-card img{width:100%;border-radius:12px;margin-top:10px}.modal-card button{width:100%;padding:12px;border-radius:999px;border:none;font-weight:800;margin-top:10px;cursor:pointer}
+.loading{text-align:center;padding:40px;font-size:14px;color:#888}.live-dot{display:inline-block;width:8px;height:8px;background:#22c55e;border-radius:50%;margin-right:5px}
+.proceedBox{background:#111;color:#fff;border-radius:16px;padding:16px;margin-top:14px}.proceedBox p{font-size:12px;color:#ccc;margin-top:4px}
+.bottomNav{position:fixed;bottom:0;left:0;right:0;background:#111;display:flex;justify-content:space-around;padding:12px 0;z-index:50}.bottomNav a{color:#ccc;font-size:11px;font-weight:700;text-align:center;text-decoration:none}.bottomNav a b{display:block;font-size:16px}
+.debug{font-size:11px;color:#888;text-align:center;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div class="logo" onclick="location.href='home.html'">LUXORA<b>.DEV</b><small>ADMIN MAIN</small></div><div style="display:flex;gap:8px;align-items:center"><span id="adminEmail" style="color:#ccc;font-size:11px"></span><button onclick="logout()" style="background:#fff;color:#111;border:none;padding:7px 12px;border-radius:999px;font-weight:800;font-size:11px;cursor:pointer">Logout</button></div></header>
+<div id="loading" class="loading">Checking Admin login...<br>Please wait...</div>
+<div id="adminWrap" class="wrap" style="display:none">
+<div class="hero"><h1>Welcome Back, Boss <span class="live-dot"></span></h1><p>You are a Designer. You publish Designs and Templates to Home.<br><b style="color:#d8b45a">Publish = Shows on Home Instantly</b></p><button onclick="loadAll();toast('Refreshed ✓')" style="margin-top:10px;background:#d8b45a;border:none;padding:8px 16px;border-radius:999px;font-weight:800;cursor:pointer">↻ Refresh Data</button></div>
+<div class="stats"><div class="stat green"><b id="sHome">0</b><span>On Home</span></div><div class="stat yellow"><b id="sVer">0</b><span>Pending Verify</span></div><div class="stat red"><b id="sComp">0</b><span>Pending Complaints</span></div><div class="stat"><b id="sUsers">0</b><span>Total Users</span></div></div>
+<div class="stats"><div class="stat"><b id="sVerified">0</b><span>Verified Users</span></div><div class="stat"><b id="sMarket">0</b><span>Market Products</span></div><div class="stat"><b id="sActiveSubs">0</b><span>Active Subs</span></div><div class="stat"><b id="sMsgs">0</b><span>Messages</span></div></div>
+<div class="tabs" id="tabs"><button class="active" onclick="setTab('publish',this)">Publish</button><button onclick="setTab('home',this)">My Home Posts <span class="dot" id="dotHome">0</span></button><button onclick="setTab('verify',this)">Verifications <span class="dot" id="dotVer">0</span></button><button onclick="setTab('complaints',this)">Complaints <span class="dot" id="dotComp">0</span></button><button onclick="setTab('issues',this)">Account Issues</button><button onclick="setTab('market',this)">Marketplace</button><button onclick="setTab('users',this)">Users</button><button onclick="setTab('messages',this)">Send Messages</button><button onclick="setTab('subs',this)">Subscriptions <span class="dot" id="dotSubs">0</span></button></div>
+<input class="search" id="searchInput" placeholder="🔍 Search users, products, complaints... (works for all tabs)" oninput="renderAll()">
+
+<div id="tab-publish"><div class="card"><h3>Publish New Design / Template</h3><p style="font-size:12px;color:#888">Publish once → Shows on <b>Home instantly</b>.</p><label>Type *</label><select id="pType"><option value="Designs">Design</option><option value="Templates">Template</option></select><label>Title *</label><input id="pTitle" placeholder="Example: Luxury Logo Pack"><label>Category</label><select id="pCategory"><option>Logo</option><option>Brand Identity</option><option>Website Template</option><option>Social Media</option><option>Flyer / Poster</option><option>Business Card</option><option>Other</option></select><label>Price (empty = free)</label><input id="pPrice" placeholder="25000"><label>Description</label><textarea id="pDesc" placeholder="Describe your design..."></textarea><label>Image *</label><div class="preview" id="pPreview">No image yet</div><label class="upload-btn" for="pFile">Choose Image</label><input type="file" id="pFile" accept="image/*" style="display:none" onchange="previewPublish(event)"><label>Or Image Link</label><input id="pLink" placeholder="https://..." oninput="previewLink()"><button class="submit gold" id="publishBtn" onclick="publishItem()">Publish to Home — Instant</button><button class="submit" style="background:#fff;color:#111;border:1px solid #ddd" onclick="clearPublish()">Clear Form</button><div id="publishStatus" style="display:none;margin-top:12px;background:#d1fae5;padding:12px;border-radius:12px;font-size:13px;font-weight:700;color:#065f46;text-align:center">Published! Live on Home.</div></div></div>
+
+<div id="tab-home" style="display:none"><div class="card"><h3>My Published Work</h3></div><div id="homeList"></div><div id="homeEmpty" class="empty">No posts yet.</div></div>
+
+<!-- VERIFICATIONS - NOW WITH MANUAL GIVE -->
+<div id="tab-verify" style="display:none">
+<div class="card"><h3>Verification Requests</h3><p style="font-size:12px;color:#888">Approve = 30 days badge. You fit also give verification manually below.</p>
+<label>Give Verification Manually — Type User Email</label><input id="manualVerEmail" placeholder="e.g. john@gmail.com"><button class="submit gold" onclick="manualVerify()">✓ Give Verification to This Email — 30 Days</button><button class="submit" style="background:#fff;color:#c00;border:1px solid #fee2e2" onclick="manualUnverify()">✕ Remove Verification from This Email</button>
+</div><div id="verList"></div><div id="verEmpty" class="empty">No verification requests yet.</div></div>
+
+<div id="tab-complaints" style="display:none"><div class="card"><h3>Complaints</h3></div><div id="compList"></div><div id="compEmpty" class="empty">No complaints yet.</div></div>
+<div id="tab-issues" style="display:none"><div class="card"><h3>Account Issues</h3></div><div id="issueList"></div><div id="issueEmpty" class="empty">No account issues yet.</div></div>
+<div id="tab-market" style="display:none"><div class="card"><h3>Marketplace — Users Only</h3></div><div id="marketList"></div><div id="marketEmpty" class="empty">No products yet.</div></div>
+<div id="tab-users" style="display:none"><div class="card"><h3>All Users — Full Control</h3><p style="font-size:12px;color:#888">Verify / Unverify / Block / Delete any user here. No need to wait for request.</p></div><div id="userList"></div><div id="userEmpty" class="empty">No users yet.</div></div>
+
+<!-- SUBSCRIPTIONS - FIXED: DROPDOWN, NOT TAP CARD -->
+<div id="tab-subs" style="display:none">
+<div class="card"><h3>Subscriptions — Manual Unlock</h3><p style="font-size:12px;color:#888">Step 1: Choose user from dropdown &nbsp;•&nbsp; Step 2: Choose plan &nbsp;•&nbsp; Step 3: Tap PROCEED. E must work now.</p>
+<label>1. Search User (optional — e go filter dropdown)</label><input id="subSearch" placeholder="Type email or name to filter..." oninput="filterSubDropdown()">
+<label>2. Choose User — SELECT HERE (this is the fix)</label><select id="subUserSelect" onchange="updateProceedBtn()"><option value="">-- Select a user --</option></select>
+<label>3. Choose Plan</label><select id="subPlan" onchange="updateProceedBtn()"><option value="Basic">Basic - 1 Template - ₦10,000</option><option value="Pro">Pro - 5 Templates - ₦25,000</option><option value="Premium">Premium - All Templates - ₦50,000</option><option value="Verification">Verification Only - ₦5,000</option></select>
+</div>
+<div class="proceedBox"><b id="proceedTitle">No user selected yet</b><p id="proceedSub">Choose a user from dropdown above.</p><button class="submit gold" id="proceedBtn" onclick="proceedSub()">PROCEED — Unlock Subscription →</button><button class="submit" id="removeBtn" style="background:#fff;color:#c00" onclick="removeSub()">REMOVE Subscription — Lock User</button><p id="proceedDebug" class="debug"></p></div>
+<div class="card"><h3>All Subscriptions Status</h3><p style="font-size:12px;color:#888">This list show who don pay, who don expire. Tap Verify/Unverify for any user too.</p></div><div id="subList"></div><div id="subEmpty" class="empty">No users yet.</div>
+</div>
+
+<div id="tab-messages" style="display:none"><div class="card"><h3>Send Message To Users</h3><label>Send To</label><select id="msgTo" onchange="toggleMsgUser()"><option value="all">All Users</option><option value="verified">Verified Users Only</option><option value="unverified">Unverified Users Only</option><option value="one">One Specific User</option></select><div id="msgUserWrap" style="display:none"><label>Choose User</label><select id="msgUser"></select></div><label>Title</label><input id="msgTitle" placeholder="New Design Dropped!"><label>Message</label><textarea id="msgBody" placeholder="Write message..."></textarea><button class="submit gold" onclick="sendMessage()">Send Message Now</button></div><div class="card"><h3>Sent Messages</h3><div id="sentList"></div><div id="sentEmpty" class="empty">No messages yet.</div></div></div>
+<p class="debug" id="statusLine">Ready ✓</p>
+</div>
+
+<div class="bottomNav"><a href="home.html"><b>🏠</b>Home</a><a href="templates.html"><b>🎨</b>Templates</a><a href="subscription.html"><b>💎</b>Plans</a><a href="payment.html"><b>💳</b>Pay</a><a href="marketplace.html"><b>🛒</b>Market</a></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="detailModal"><div class="modal-card"><h2 id="dTitle"></h2><p id="dBody"></p><div id="dImages"></div><button style="background:#111;color:#fff" onclick="closeModal()">Close</button></div></div>
+
+<script>
+let pubImage=''; let editingId=null; let cache={home:[],ver:[],comp:[],market:[],users:[],issues:[],msgs:[]}; let authChecked=false;
+function toast(m){let t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3500)}
+function setStatus(m){document.getElementById('statusLine').textContent=m}
+function logout(){ auth.signOut().then(()=>location.replace('admin.html')); }
+setTimeout(()=>{ if(!authChecked){ document.getElementById('loading').innerHTML='Login check slow.<br><button onclick="location.replace(\'admin.html\')" style="background:#111;color:#fff;border:none;padding:11px 18px;border-radius:999px;font-weight:800">Back To Login</button>'; } }, 6000);
+auth.onAuthStateChanged(async (user)=>{ authChecked=true; if(!user){ location.replace('admin.html'); return; } let email=(user.email||'').toLowerCase(); if(!ADMIN_EMAILS.includes(email)){ await auth.signOut(); location.replace('admin.html'); return; } document.getElementById('loading').style.display='none'; document.getElementById('adminWrap').style.display='block'; document.getElementById('adminEmail').textContent=email; loadAll();
+  // Live listeners - but DON'T reset dropdown selection
+  try{ db.collection('admin_home').onSnapshot(s=>{ cache.home=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); }); db.collection('verifications').onSnapshot(s=>{ cache.ver=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); }); db.collection('complaints').onSnapshot(s=>{ cache.comp=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); }); db.collection('account_issues').onSnapshot(s=>{ cache.issues=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); }); db.collection('user_products').onSnapshot(s=>{ cache.market=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); }); db.collection('users').onSnapshot(s=>{ cache.users=s.docs.map(d=>({id:d.id,...d.data()})); renderAll(); }); }catch(e){ setStatus('Live sync error: '+e.message); }
+});
+async function loadAll(){
+  setStatus('Loading...');
+  try{ let s=await db.collection('admin_home').orderBy('createdAt','desc').get(); cache.home=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ cache.home=JSON.parse(localStorage.getItem('luxora_admin_home')||'[]'); }
+  try{ let s=await db.collection('verifications').orderBy('createdAt','desc').get(); cache.ver=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ cache.ver=JSON.parse(localStorage.getItem('luxora_verifications')||'[]'); }
+  try{ let s=await db.collection('complaints').orderBy('createdAt','desc').get(); cache.comp=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ cache.comp=JSON.parse(localStorage.getItem('luxora_complaints')||'[]'); }
+  try{ let s=await db.collection('account_issues').orderBy('createdAt','desc').get(); cache.issues=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ cache.issues=JSON.parse(localStorage.getItem('luxora_account_issues')||'[]'); }
+  try{ let s=await db.collection('user_products').orderBy('createdAt','desc').get(); cache.market=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ cache.market=JSON.parse(localStorage.getItem('luxora_user_products')||'[]'); }
+  try{ let s=await db.collection('users').get(); cache.users=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){ cache.users=Object.values(JSON.parse(localStorage.getItem('luxora_users_v2')||'{}')); }
+  try{ let s=await db.collection('admin_messages').orderBy('createdAt','desc').get(); cache.msgs=s.docs.map(d=>({id:d.id,...d.data()})); }catch(e){}
+  setStatus('Loaded ✓ '+cache.users.length+' users • '+new Date().toLocaleTimeString());
+  renderAll();
+}
+function setTab(tab,el){ document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active')); el.classList.add('active'); ['publish','home','verify','complaints','issues','market','users','messages','subs'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'block':'none'); window.scrollTo({top:0,behavior:'smooth'}); }
+function previewPublish(e){ let f=e.target.files[0]; if(!f) return; let r=new FileReader(); r.onload=function(){ pubImage=r.result; document.getElementById('pPreview').innerHTML=`<img src="${pubImage}">`; }; r.readAsDataURL(f); }
+function previewLink(){ let v=document.getElementById('pLink').value.trim(); if(v){ pubImage=v; document.getElementById('pPreview').innerHTML=`<img src="${v}">`; } }
+function clearPublish(){ editingId=null; ['pTitle','pPrice','pDesc','pLink'].forEach(id=>document.getElementById(id).value=''); pubImage=''; document.getElementById('pPreview').innerHTML='No image yet'; document.getElementById('publishBtn').textContent='Publish to Home — Instant'; }
+async function publishItem(){ let type=document.getElementById('pType').value; let title=document.getElementById('pTitle').value.trim(); let cat=document.getElementById('pCategory').value; let priceRaw=document.getElementById('pPrice').value.trim(); let desc=document.getElementById('pDesc').value.trim(); if(!title){ toast('Enter title'); return; } if(!pubImage){ toast('Add image'); return; } let btn=document.getElementById('publishBtn'); btn.disabled=true; btn.textContent='Publishing...'; let price=priceRaw?'₦'+Number(priceRaw.replace(/[^0-9]/g,'')).toLocaleString():''; let item={title:type==='Templates'?'Template: '+title:title,type:type,category:cat,price:price,desc:desc,description:desc,image:pubImage,img:pubImage,showOnHome:true,showOnDesigns:true,featured:false,status:'active',createdAt:Date.now(),publishedBy:'Admin'}; try{ await db.collection('admin_home').add(item); await db.collection(type==='Templates'?'templates':'designs').add(item); }catch(e){ toast('Publish error: '+e.message); btn.disabled=false; btn.textContent='Publish to Home — Instant'; return; } let homeLocal=JSON.parse(localStorage.getItem('luxora_admin_home')||'[]'); homeLocal.unshift({...item,id:Date.now()}); localStorage.setItem('luxora_admin_home',JSON.stringify(homeLocal)); document.getElementById('publishStatus').style.display='block'; setTimeout(()=>document.getElementById('publishStatus').style.display='none',4000); toast('Published! Live on Home ✓'); clearPublish(); btn.disabled=false; loadAll(); }
+function editHome(id){ let item=cache.home.find(x=>String(x.id)===String(id)); if(!item) return; editingId=id; document.getElementById('pType').value=item.type||'Designs'; document.getElementById('pTitle').value=(item.title||'').replace('Template: ',''); document.getElementById('pPrice').value=String(item.price||'').replace(/[^0-9]/g,''); document.getElementById('pDesc').value=item.desc||''; pubImage=item.image||''; document.getElementById('pPreview').innerHTML=`<img src="${pubImage}">`; document.getElementById('publishBtn').textContent='Update and Publish'; setTab('publish',document.querySelectorAll('#tabs button')[0]); }
+async function deleteHome(id){ if(!confirm('Delete from Home forever?')) return; try{ await db.collection('admin_home').doc(String(id)).delete(); }catch(e){ toast(e.message); return; } toast('Deleted'); loadAll(); }
+async function hideHome(id){ let item=cache.home.find(x=>String(x.id)===String(id)); let ns=item.status==='hidden'?'active':'hidden'; try{ await db.collection('admin_home').doc(String(id)).update({status:ns}); }catch(e){ toast(e.message); return; } toast(ns==='hidden'?'Hidden':'Shown'); loadAll(); }
+
+// ===== VERIFICATION - FULL CONTROL =====
+function findUserByEmail(email){ email=(email||'').toLowerCase().trim(); return cache.users.find(u=>String(u.email||'').toLowerCase()===email); }
+async function setVerifyForUser(userId, verify){
+  let now=Date.now(); let expiry=now+30*24*60*60*1000;
+  let data = verify ? {verifyStatus:'verified', verified:true, verifyExpiry:expiry, verifiedAt:now} : {verifyStatus:'not_verified', verified:false, verifyExpiry:0};
+  try{ await db.collection('users').doc(String(userId)).update(data); }catch(e){ toast('Error: '+e.message); return false; }
+  // also save local backup so user side sees am even if offline
+  let subs=JSON.parse(localStorage.getItem('luxora_subs_backup')||'{}'); subs[userId]={...(subs[userId]||{}), ...data}; localStorage.setItem('luxora_subs_backup',JSON.stringify(subs));
+  return true;
+}
+async function verifyUser(id){ let u=cache.users.find(x=>String(x.id)===String(id)); if(!u) return; if(!confirm('Give VERIFICATION to '+(u.email||'')+' for 30 days?')) return; let ok=await setVerifyForUser(id,true); if(ok) toast('✓ Verified for 30 days: '+(u.email||'')); loadAll(); }
+async function unverifyUser(id){ let u=cache.users.find(x=>String(x.id)===String(id)); if(!u) return; if(!confirm('Remove verification from '+(u.email||'')+'?')) return; let ok=await setVerifyForUser(id,false); if(ok) toast('Verification removed'); loadAll(); }
+async function manualVerify(){ let email=document.getElementById('manualVerEmail').value.trim(); if(!email){ toast('Type email first'); return; } let u=findUserByEmail(email); if(!u){ toast('User not found: '+email+' — make sure e don sign up'); return; } let ok=await setVerifyForUser(u.id,true); if(ok) toast('✓ Verified: '+email); document.getElementById('manualVerEmail').value=''; loadAll(); }
+async function manualUnverify(){ let email=document.getElementById('manualVerEmail').value.trim(); if(!email){ toast('Type email first'); return; } let u=findUserByEmail(email); if(!u){ toast('User not found: '+email); return; } let ok=await setVerifyForUser(u.id,false); if(ok) toast('Verification removed: '+email); loadAll(); }
+async function approveVer(id){ let v=cache.ver.find(x=>String(x.id)===String(id)); let now=Date.now(); let expiry=now+30*24*60*60*1000; try{ await db.collection('verifications').doc(String(id)).update({status:'Approved',approvedAt:now,expiry:expiry}); }catch(e){ toast(e.message); return; } if(v&&v.email){ let u=findUserByEmail(v.email); if(u) await setVerifyForUser(u.id,true); } toast('Approved for 30 days ✓'); loadAll(); }
+async function rejectVer(id){ try{ await db.collection('verifications').doc(String(id)).update({status:'Rejected'}); }catch(e){ toast(e.message); return; } toast('Rejected'); loadAll(); }
+async function deleteVer(id){ if(!confirm('Delete verification request?')) return; try{ await db.collection('verifications').doc(String(id)).delete(); }catch(e){ toast(e.message); return; } toast('Deleted'); loadAll(); }
+function viewVer(id){ let a=cache.ver.find(x=>String(x.id)===String(id)); if(!a) return; document.getElementById('dTitle').textContent=(a.shop||'')+' — '+(a.plan||''); document.getElementById('dBody').innerHTML=`Name: ${a.name||''}<br>Email: ${a.email||''}<br>Phone: ${a.phone||''}<br>Status: ${a.status||''}`; document.getElementById('dImages').innerHTML=`${a.idImg?`<img src="${a.idImg}">`:''}${a.selfieImg?`<img src="${a.selfieImg}">`:''}${a.payImg?`<img src="${a.payImg}">`:''}`; document.getElementById('detailModal').style.display='flex'; }
+async function setComplaintStatus(id,s){ try{ await db.collection('complaints').doc(String(id)).update({status:s}); }catch(e){ toast(e.message); return; } toast('Marked '+s); loadAll(); }
+async function deleteComplaint(id){ if(!confirm('Delete?')) return; try{ await db.collection('complaints').doc(String(id)).delete(); }catch(e){ toast(e.message); return; } toast('Deleted'); loadAll(); }
+function viewComplaint(id){ let c=cache.comp.find(x=>String(x.id)===String(id)); if(!c) return; document.getElementById('dTitle').textContent=(c.ticketId||'')+' — '+(c.category||''); document.getElementById('dBody').innerHTML=`${c.name||''}<br>${c.desc||''}`; document.getElementById('dImages').innerHTML=c.image?`<img src="${c.image}">`:''; document.getElementById('detailModal').style.display='flex'; }
+async function fixIssue(id){ try{ await db.collection('account_issues').doc(String(id)).update({status:'Fixed'}); }catch(e){ toast(e.message); return; } toast('Fixed'); loadAll(); }
+async function deleteIssue(id){ if(!confirm('Delete?')) return; try{ await db.collection('account_issues').doc(String(id)).delete(); }catch(e){ toast(e.message); return; } toast('Deleted'); loadAll(); }
+async function sendResetToUser(email){ if(!email){ toast('No email'); return; } try{ await auth.sendPasswordResetEmail(email); toast('Reset link sent to '+email); }catch(e){ toast(e.message); } }
+function viewIssue(id){ let c=cache.issues.find(x=>String(x.id)===String(id)); if(!c) return; document.getElementById('dTitle').textContent='Account Issue'; document.getElementById('dBody').innerHTML=`${c.name||''}<br>${c.email||''}<br>${c.desc||''}`; document.getElementById('dImages').innerHTML=''; document.getElementById('detailModal').style.display='flex'; }
+async function blockUser(id){ let u=cache.users.find(x=>String(x.id)===String(id)); if(!confirm('Block '+(u?.email||'')+'?')) return; try{ await db.collection('users').doc(String(id)).update({status:'blocked'}); }catch(e){ toast(e.message); return; } toast('Blocked'); loadAll(); }
+async function unblockUser(id){ try{ await db.collection('users').doc(String(id)).update({status:'active'}); }catch(e){ toast(e.message); return; } toast('Unblocked'); loadAll(); }
+async function deleteUser(id,email){ if(!confirm('DELETE '+(email||'')+' forever?')) return; if(!confirm('Are you 100% sure?')) return; try{ await db.collection('users').doc(String(id)).delete(); }catch(e){ toast(e.message); return; } toast('Deleted'); loadAll(); }
+function messageOneUser(email){ setTab('messages',document.querySelectorAll('#tabs button')[7]); document.getElementById('msgTo').value='one'; toggleMsgUser(); document.getElementById('msgUser').value=email; }
+function closeModal(){ document.getElementById('detailModal').style.display='none'; }
+
+// ===== SUBSCRIPTIONS - FIXED WITH DROPDOWN =====
+function getSelectedSubUser(){ let id=document.getElementById('subUserSelect').value; if(!id) return null; return cache.users.find(u=>String(u.id)===String(id)); }
+function filterSubDropdown(){
+  let q=(document.getElementById('subSearch').value||'').toLowerCase().trim();
+  let sel=document.getElementById('subUserSelect'); let prev=sel.value;
+  let filtered=cache.users.filter(u=>{ if(!q) return true; return String(u.name||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q); });
+  sel.innerHTML='<option value="">-- Select a user ('+filtered.length+' found) --</option>'+filtered.map(u=>`<option value="${u.id}">${u.name||u.email} — ${u.email} ${u.subStatus==='active'&&u.subExpiry>Date.now()?'[ACTIVE '+u.subPlan+']':''}</option>`).join('');
+  if(prev && filtered.some(u=>String(u.id)===String(prev))) sel.value=prev;
+  updateProceedBtn();
+}
+function updateProceedBtn(){
+  let u=getSelectedSubUser(); let plan=document.getElementById('subPlan').value;
+  if(!u){ document.getElementById('proceedTitle').textContent='No user selected yet'; document.getElementById('proceedSub').textContent='Choose a user from dropdown above.'; document.getElementById('proceedBtn').textContent='PROCEED — Unlock Subscription →'; document.getElementById('proceedDebug').textContent=''; return; }
+  let active=u.subStatus==='active'&&u.subExpiry>Date.now();
+  document.getElementById('proceedTitle').textContent='Selected: '+(u.name||u.email);
+  document.getElementById('proceedSub').textContent=(u.email||'')+' • Current: '+(u.subPlan||'free')+' • '+(active?'ACTIVE':'LOCKED')+' • You go unlock: '+plan+' for 30 days';
+  document.getElementById('proceedBtn').textContent='PROCEED — Unlock '+plan+' for 30 Days →';
+  document.getElementById('proceedDebug').textContent='Ready to proceed ✓ ID: '+u.id;
+}
+async function proceedSub(){
+  let u=getSelectedSubUser();
+  if(!u){ toast('⚠️ Select a user from dropdown first!'); document.getElementById('subUserSelect').focus(); document.getElementById('proceedDebug').textContent='ERROR: No user selected'; return; }
+  let plan=document.getElementById('subPlan').value;
+  if(!confirm('Unlock '+plan+' for '+(u.email||'')+' for 30 days?')) return;
+  document.getElementById('proceedBtn').textContent='Processing... Please wait...'; document.getElementById('proceedBtn').disabled=true;
+  let now=Date.now(); let expiry=now+30*24*60*60*1000;
+  let data={subPlan:plan, subStatus:'active', isPaid:true, subStart:now, subExpiry:expiry, subExpiresAt:expiry};
+  try{ await db.collection('users').doc(String(u.id)).update(data); }catch(e){ document.getElementById('proceedBtn').disabled=false; updateProceedBtn(); toast('Firebase Error: '+e.message); document.getElementById('proceedDebug').textContent='Firebase error: '+e.message; return; }
+  let backup=JSON.parse(localStorage.getItem('luxora_subs_backup')||'{}'); backup[u.id]={...backup[u.id],...data}; localStorage.setItem('luxora_subs_backup',JSON.stringify(backup));
+  document.getElementById('proceedBtn').disabled=false;
+  toast('✓ SUCCESS! '+plan+' unlocked for '+(u.email||'')+' — 30 days');
+  setStatus('Last unlock: '+plan+' → '+u.email+' at '+new Date().toLocaleTimeString());
+  loadAll();
+}
+async function removeSub(){
+  let u=getSelectedSubUser(); if(!u){ toast('Select a user from dropdown first!'); return; }
+  if(!confirm('Remove subscription for '+(u.email||'')+'?')) return;
+  try{ await db.collection('users').doc(String(u.id)).update({subPlan:'free',subStatus:'expired',isPaid:false,subExpiry:Date.now()}); }catch(e){ toast(e.message); return; }
+  toast('Subscription removed — User locked'); loadAll();
+}
+function renderSubs(){
+  filterSubDropdown(); // keeps dropdown fresh but preserves selection
+  let q=(document.getElementById('searchInput').value||'').toLowerCase().trim();
+  let users=cache.users.filter(u=>{ if(!q) return true; return String(u.name||'').toLowerCase().includes(q)||String(u.email||'').toLowerCase().includes(q); });
+  document.getElementById('subEmpty').style.display=users.length?'none':'block';
+  document.getElementById('subList').innerHTML=users.map(u=>{
+    let active=u.subStatus==='active'&&u.subExpiry>Date.now(); let expiryText=u.subExpiry?new Date(u.subExpiry).toLocaleDateString():'No subscription'; let daysLeft=u.subExpiry?Math.ceil((u.subExpiry-Date.now())/(1000*60*60*24)):0;
+    let verified=u.verifyStatus==='verified'||u.verified;
+    return `<div class="item"><div style="flex:1"><b>${u.name||u.email} ${verified?'✓ Verified':''}</b><span>${u.email||''}</span><span class="status ${active?'Approved':'Rejected'}">${active?'ACTIVE - '+(u.subPlan||''): 'LOCKED / EXPIRED'}</span><span>Plan: ${u.subPlan||'free'} • Expires: ${expiryText} ${active?'• '+daysLeft+' days left':''}</span><div class="actions"><button class="btn-approve" onclick="document.getElementById('subUserSelect').value='${u.id}';updateProceedBtn();window.scrollTo({top:0,behavior:'smooth'});toast('Selected '+u.email+' — now choose plan and tap PROCEED')">Select for PROCEED</button>${verified?`<button class="btn-reject" onclick="unverifyUser('${u.id}')">Unverify</button>`:`<button class="btn-verify" onclick="verifyUser('${u.id}')">Verify</button>`}</div></div></div>`;
+  }).join('');
+}
+async function deleteMarket(id){ if(!confirm('Delete product?')) return; try{ await db.collection('user_products').doc(String(id)).delete(); }catch(e){ toast(e.message); return; } toast('Deleted'); loadAll(); }
+async function hideMarket(id){ let item=cache.market.find(x=>String(x.id)===String(id)); let ns=item&&item.status==='hidden'?'active':'hidden'; try{ await db.collection('user_products').doc(String(id)).update({status:ns}); }catch(e){ toast(e.message); return; } toast('Updated'); loadAll(); }
+function toggleMsgUser(){ let v=document.getElementById('msgTo').value; document.getElementById('msgUserWrap').style.display=v==='one'?'block':'none'; if(v==='one'){ document.getElementById('msgUser').innerHTML=cache.users.map(u=>`<option value="${u.email}">${u.name||u.email} — ${u.email}</option>`).join(''); } }
+async function sendMessage(){ let to=document.getElementById('msgTo').value; let title=document.getElementById('msgTitle').value.trim(); let body=document.getElementById('msgBody').value.trim(); let one=document.getElementById('msgUser').value; if(!title||!body){ toast('Enter title and message'); return; } try{ await db.collection('admin_messages').add({to:to==='one'?one:to,title:title,body:body,createdAt:Date.now(),from:'Admin',read:false}); }catch(e){ toast(e.message); return; } document.getElementById('msgTitle').value=''; document.getElementById('msgBody').value=''; toast('Message sent ✓'); loadAll(); }
+async function deleteMessage(id){ if(!confirm('Delete?')) return; try{ await db.collection('admin_messages').doc(String(id)).delete(); }catch(e){ toast(e.message); return; } loadAll(); }
+function renderAll(){
+  let q=(document.getElementById('searchInput').value||'').toLowerCase().trim();
+  let filt=(arr,keys)=>q?arr.filter(x=>keys.some(k=>String(x[k]||'').toLowerCase().includes(q))):arr;
+  let home=filt(cache.home,['title','category']); let ver=filt(cache.ver,['shop','name','phone','email']); let comp=filt(cache.comp,['ticketId','name','desc']); let issues=filt(cache.issues,['name','email','desc']); let market=filt(cache.market,['title','sellerName']); let users=filt(cache.users,['name','email']);
+  let activeSubs=cache.users.filter(u=>u.subStatus==='active'&&u.subExpiry>Date.now());
+  document.getElementById('sHome').textContent=cache.home.filter(x=>x.status!=='hidden').length; document.getElementById('sVer').textContent=cache.ver.filter(x=>x.status==='Pending').length; document.getElementById('sComp').textContent=cache.comp.filter(x=>x.status==='Pending').length; document.getElementById('sUsers').textContent=cache.users.length; document.getElementById('sVerified').textContent=cache.users.filter(u=>u.verifyStatus==='verified'||u.verified).length; document.getElementById('sMarket').textContent=cache.market.length; document.getElementById('sActiveSubs').textContent=activeSubs.length; document.getElementById('sMsgs').textContent=cache.msgs.length;
+  document.getElementById('dotHome').textContent=cache.home.length; document.getElementById('dotVer').textContent=cache.ver.filter(x=>x.status==='Pending').length; document.getElementById('dotComp').textContent=cache.comp.filter(x=>x.status==='Pending').length; document.getElementById('dotSubs').textContent=activeSubs.length;
+  document.getElementById('homeEmpty').style.display=home.length?'none':'block'; document.getElementById('homeList').innerHTML=home.map(x=>`<div class="item"><img src="${x.image||''}"><div style="flex:1"><b>${x.title||''}</b><span>${x.type||''} • ${x.category||''} • ${x.price||'Custom'}</span><div class="actions"><button class="btn-view" onclick="location.href='home.html'">View</button><button class="btn-edit" onclick="editHome('${x.id}')">Edit</button><button class="btn-hide" onclick="hideHome('${x.id}')">${x.status==='hidden'?'Show':'Hide'}</button><button class="btn-del" onclick="deleteHome('${x.id}')">Delete</button></div></div></div>`).join('');
+  document.getElementById('verEmpty').style.display=ver.length?'none':'block'; document.getElementById('verList').innerHTML=ver.map(a=>`<div class="item"><img src="${a.selfieImg||''}"><div style="flex:1"><b>${a.shop||''} — ${a.plan||''}</b><span>${a.name||''} • ${a.email||''}</span><span class="status ${a.status||'Pending'}">${a.status||'Pending'}</span><div class="actions"><button class="btn-view" onclick="viewVer('${a.id}')">View Docs</button><button class="btn-approve" onclick="approveVer('${a.id}')">Approve 30 Days</button><button class="btn-reject" onclick="rejectVer('${a.id}')">Reject</button><button class="btn-del" onclick="deleteVer('${a.id}')">Delete</button></div></div></div>`).join('');
+  document.getElementById('compEmpty').style.display=comp.length?'none':'block'; document.getElementById('compList').innerHTML=comp.map(c=>`<div class="item"><div style="flex:1"><b>${c.ticketId||''} — ${c.category||''}</b><span>${c.name||''}</span><span class="status ${c.status||'Pending'}">${c.status||'Pending'}</span><div class="actions"><button class="btn-view" onclick="viewComplaint('${c.id}')">View</button><button class="btn-approve" onclick="setComplaintStatus('${c.id}','Resolved')">Resolved</button><button class="btn-del" onclick="deleteComplaint('${c.id}')">Delete</button></div></div></div>`).join('');
+  document.getElementById('issueEmpty').style.display=issues.length?'none':'block'; document.getElementById('issueList').innerHTML=issues.map(c=>`<div class="item"><div style="flex:1"><b>${c.name||'User'} — ${c.type||''}</b><span>${c.email||''}</span><div class="actions"><button class="btn-view" onclick="viewIssue('${c.id}')">View</button><button class="btn-msg" onclick="sendResetToUser('${c.email||''}')">Send Reset</button><button class="btn-approve" onclick="fixIssue('${c.id}')">Fixed</button><button class="btn-del" onclick="deleteIssue('${c.id}')">Delete</button></div></div></div>`).join('');
+  document.getElementById('marketEmpty').style.display=market.length?'none':'block'; document.getElementById('marketList').innerHTML=market.map(p=>`<div class="item"><img src="${p.image||''}"><div style="flex:1"><b>${p.title||''}</b><span>${p.price||''} • Seller: ${p.sellerName||''}</span><div class="actions"><button class="btn-hide" onclick="hideMarket('${p.id}')">Hide/Show</button><button class="btn-del" onclick="deleteMarket('${p.id}')">Delete</button></div></div></div>`).join('');
+  document.getElementById('userEmpty').style.display=users.length?'none':'block';
+  document.getElementById('userList').innerHTML=users.map(u=>{ let verified=u.verifyStatus==='verified'||u.verified; let active=u.subStatus==='active'&&u.subExpiry>Date.now(); return `<div class="item"><div style="flex:1"><b>${u.name||u.email} ${verified?'✓ Verified':''} ${active?'• 💎 '+u.subPlan:''}</b><span>${u.email||''} • ${u.status||'active'} • Sub: ${u.subPlan||'free'} ${active?'(ACTIVE)':'(locked)'}</span><span>Verify: ${verified?'YES — Expires '+(u.verifyExpiry?new Date(u.verifyExpiry).toLocaleDateString():''): 'NO'}</span><div class="actions"><button class="btn-msg" onclick="messageOneUser('${u.email||''}')">Message</button>${verified?`<button class="btn-reject" onclick="unverifyUser('${u.id}')">✕ Unverify</button>`:`<button class="btn-verify" onclick="verifyUser('${u.id}')">✓ Verify User</button>`}<button class="btn-approve" onclick="document.getElementById('subUserSelect').value='${u.id}';setTab('subs',document.querySelectorAll('#tabs button')[8]);updateProceedBtn();toast('Selected for subscription')">Give Subscription</button>${u.status==='blocked'?`<button class="btn-unblock" onclick="unblockUser('${u.id}')">Unblock</button>`:`<button class="btn-reject" onclick="blockUser('${u.id}')">Block</button>`}<button class="btn-del" onclick="deleteUser('${u.id}','${u.email||''}')">Delete</button></div></div></div>`; }).join('');
+  document.getElementById('sentEmpty').style.display=cache.msgs.length?'none':'block'; document.getElementById('sentList').innerHTML=cache.msgs.map(m=>`<div class="item"><div style="flex:1"><b>${m.title||''}</b><span>To: ${m.to||'all'}</span><span>${m.body||''}</span><div class="actions"><button class="btn-del" onclick="deleteMessage('${m.id}')">Delete</button></div></div></div>`).join('');
+  try{ renderSubs(); }catch(e){ console.log(e); }
+}
+</script>
+</body>
+</html>
